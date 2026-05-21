@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Ứng dụng Gym & Fitness Cao cấp</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+
+    <!-- Loading Spinner -->
+    <div class="mesh-bg"></div>
+    <div id="loader" class="loader-wrapper">
+        <div class="loader-content">
+            <div class="spinner-neon"></div>
+            <p class="mt-3 text-neon-blue fw-bold tracking-widest">FITTRACK LOADING...</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass rounded-end-4 animate__animated animate__fadeInLeft">
+            <div class="sidebar-header p-4">
+                <div class="logo-area d-flex align-items-center gap-3">
+                    <div class="logo-box neon-bg">
+                        <i class="fas fa-bolt text-dark"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h4 class="mb-0 fw-black">FitTrack</h4>
+                        <span class="badge bg-neon-blue text-dark fw-bold">PREMIUM</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav p-3">
+                <a href="#" class="nav-link active" data-tab="dashboard">
+                    <i class="fas fa-th-large"></i> <span>Tổng quan</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="workouts">
+                    <i class="fas fa-dumbbell"></i> <span>Bài tập</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="progress">
+                    <i class="fas fa-chart-line"></i> <span>Tiến độ</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="schedule">
+                    <i class="fas fa-calendar-alt"></i> <span>Lịch trình</span>
+                </a>
+                <div class="nav-divider my-3"></div>
+                <p class="nav-label px-3 text-uppercase opacity-50 small fw-bold">Hồ sơ</p>
+                <div class="px-3 mb-3 interactive-bmi" data-tab-trigger="profile">
+                    <div class="glass p-2 rounded-4 text-center border-neon-blue bmi-interactive">
+                        <p class="x-small mb-1 opacity-70">CHỈ SỐ BMI (Bấm để sửa)</p>
+                        <h6 class="fw-black mb-0 mb-1" id="sidebarBmiValue">22.5</h6>
+                        <span class="x-small badge rounded-pill" id="sidebarBmiStatus">Bình thường</span>
+                    </div>
+                </div>
+                <a href="#" class="nav-link" data-tab="profile">
+                    <i class="fas fa-user-circle"></i> <span>Tài khoản</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="settings">
+                    <i class="fas fa-cog"></i> <span>Cài đặt</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer p-4 mt-auto">
+                <div class="promo-card glass p-3 rounded-4 border-neon">
+                    <p class="small mb-2 opacity-50">Gói hiện tại</p>
+                    <p class="fw-bold mb-3 text-neon-blue">PRO PLAN</p>
+                    <button class="btn btn-neon-blue w-full btn-sm fw-bold">Gia hạn ngay</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area p-4">
+            <!-- Header -->
+            <header class="d-flex justify-content-between align-items-center mb-5 animate__animated animate__fadeInDown">
+                <div class="user-welcome">
+                    <h2 class="fw-black mb-0">Xin chào, <span class="text-neon-blue">Fit Hunter!</span> ⚡</h2>
+                    <p class="text-secondary small mb-0" id="currentDate">Cập nhật lúc: 15/05/2026</p>
+                </div>
+                <div class="time-filter d-none d-lg-block glass p-1 rounded-pill">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-neon-blue rounded-pill px-3 py-1 btn-time-filter" data-days="7">7 NGÀY</button>
+                        <button class="btn btn-dark-glass rounded-pill px-3 py-1 btn-time-filter" data-days="30">30 NGÀY</button>
+                        <button class="btn btn-dark-glass rounded-pill px-3 py-1 btn-time-filter" data-days="all">TẤT CẢ</button>
+                    </div>
+                </div>
+                <div class="header-actions d-flex gap-3 align-items-center">
+                    <button class="btn btn-icon glass rounded-circle" id="themeToggleBtn">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <div class="search-box glass rounded-pill px-3 py-2 d-none d-md-flex align-items-center">
+                        <i class="fas fa-search opacity-50 me-2 text-neon-blue"></i>
+                        <input type="text" id="globalSearch" placeholder="Tìm kiếm nhanh..." class="bg-transparent border-0 text-white outline-none">
+                    </div>
+                    <button class="btn-icon glass rounded-circle position-relative">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-dot pulse"></span>
+                    </button>
+                    <div class="user-profile glass p-1 rounded-pill d-flex align-items-center gap-2">
+                        <img src="https://ui-avatars.com/api/?name=Fit+Hunter&background=00f2ff&color=000" alt="Avatar" class="rounded-circle" width="32">
+                        <span class="fw-bold small pe-3 d-none d-lg-block">Fit Hunter</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tabs Content -->
+            <!-- Dashboard -->
+            <div id="tabDashboard" class="tab-content transition-tab">
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3">
+                        <div class="stat-card glass p-4 rounded-5 hover-lift">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="icon-box glass orange-glow p-3 rounded-4">
+                                    <i class="fas fa-fire text-orange"></i>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-adj text-white ripple" data-type="calories" data-val="-100"><i class="fas fa-minus"></i></button>
+                                    <button class="btn btn-adj text-white ripple" data-type="calories" data-val="100"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-secondary small text-uppercase fw-bold mb-1">Calories</p>
+                            <h3 class="fw-black mb-0 cursor-pointer stat-value-editable" id="statCalories" data-type="calories">0 <span class="text-secondary small">kcal</span></h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card glass p-4 rounded-5 hover-lift">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="icon-box glass blue-glow p-3 rounded-4">
+                                    <i class="fas fa-dumbbell text-neon-blue"></i>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-adj text-white ripple" data-type="workouts" data-val="-1"><i class="fas fa-minus"></i></button>
+                                    <button class="btn btn-adj text-white ripple" data-type="workouts" data-val="1"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-secondary small text-uppercase fw-bold mb-1">Buổi tập</p>
+                            <h3 class="fw-black mb-0 cursor-pointer stat-value-editable" id="statWorkouts" data-type="workouts">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card glass p-4 rounded-5 hover-lift">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="icon-box glass purple-glow p-3 rounded-4">
+                                    <i class="fas fa-clock text-neon-purple"></i>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-adj text-white ripple" data-type="time" data-val="-5"><i class="fas fa-minus"></i></button>
+                                    <button class="btn btn-adj text-white ripple" data-type="time" data-val="5"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-secondary small text-uppercase fw-bold mb-1">Thời gian</p>
+                            <h3 class="fw-black mb-0 cursor-pointer stat-value-editable" id="statTime" data-type="time">0 <span class="text-secondary small">Phút</span></h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card glass p-4 rounded-5 hover-lift">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="icon-box glass green-glow p-3 rounded-4">
+                                    <i class="fas fa-weight text-emerald"></i>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-adj text-white ripple" data-type="weight" data-val="-0.5"><i class="fas fa-minus"></i></button>
+                                    <button class="btn btn-adj text-white ripple" data-type="weight" data-val="0.5"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-secondary small text-uppercase fw-bold mb-1">Cân nặng</p>
+                            <h3 class="fw-black mb-0 cursor-pointer stat-value-editable" id="statWeight" data-type="weight">0 <span class="text-secondary small">kg</span></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-3">
+                    <div class="col-12 text-center">
+                        <span class="x-small text-secondary"><i class="fas fa-hand-pointer me-1"></i> Bấm vào các con số hoặc biểu đồ bên dưới để thay đổi số liệu trực tiếp</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row g-4 mb-5">
+                    <div class="col-12">
+                        <div class="glass p-4 rounded-5">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-black mb-0">CẬP NHẬT NHANH CHỈ SỐ</h5>
+                                <i class="fas fa-bolt text-neon-blue"></i>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <label class="x-small fw-bold opacity-50 mb-2">CALORIES THÊM (KCAL)</label>
+                                    <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="quickCal" placeholder="0">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="x-small fw-bold opacity-50 mb-2">THỜI GIAN THÊM (PHÚT)</label>
+                                    <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="quickTime" placeholder="0">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="x-small fw-bold opacity-50 mb-2">CÂN NẶNG MỚI (KG)</label>
+                                    <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="quickWeight" placeholder="0">
+                                </div>
+                                <div class="col-6 col-md-3 d-flex align-items-end">
+                                    <button class="btn btn-neon-blue w-100 py-3 rounded-4 fw-black ripple h-100" id="btnUpdateQuick">
+                                        CẬP NHẬT
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="small text-secondary mt-3 mb-0 italic">
+                                <i class="fas fa-info-circle me-1"></i> Các chỉ số này sẽ được cộng dồn vào tổng quan hoặc cập nhật cân nặng hồ sơ.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container glass p-4 rounded-5 h-100 min-h-350">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0">Biểu đồ Calories qua 7 buổi gần nhất</h5>
+                            </div>
+                            <div class="chart-wrapper" style="height: 300px; position: relative;">
+                                <canvas id="caloriesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="progress-box glass p-4 rounded-5 h-100 bg-gradient-neon">
+                            <h5 class="fw-bold mb-4">Mục tiêu cân nặng</h5>
+                            <div class="text-center mb-4">
+                                <div class="d-flex justify-content-center align-items-center gap-3">
+                                    <div class="current">
+                                        <h2 class="fw-black mb-0" id="currentWeightDisp">75.0</h2>
+                                        <span class="small opacity-50">Hiện tại</span>
+                                    </div>
+                                    <i class="fas fa-arrow-right opacity-30"></i>
+                                    <div class="target text-neon-blue">
+                                        <h2 class="fw-black mb-0" id="targetWeightDisp">70.0</h2>
+                                        <span class="small fw-bold">Mục tiêu</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress-wrapper mb-4">
+                                <div class="d-flex justify-content-between mb-2 small fw-bold">
+                                    <span>TIẾN TRÌNH</span>
+                                    <span id="progressText">0%</span>
+                                </div>
+                                <div class="progress bg-white-10 rounded-pill" style="height: 12px; cursor: pointer;" id="progressContainer">
+                                    <div id="progressBar" class="progress-bar bg-neon-blue progress-bar-animated progress-bar-neon" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="motivation-quote p-3 glass-dark rounded-4 mb-3">
+                                <p class="small mb-0 opacity-70 italic text-center">
+                                    "Kỷ luật là cầu nối giữa mục tiêu và thành취."
+                                </p>
+                            </div>
+                            <button class="btn btn-neon-blue w-100 py-3 rounded-4 fw-black ripple" data-bs-toggle="collapse" data-bs-target="#goalEditor">
+                                CHỈNH SỬA MỤC TIÊU
+                            </button>
+                            <div class="collapse mt-3" id="goalEditor">
+                                <div class="glass p-3 rounded-4">
+                                    <div class="mb-2">
+                                        <label class="x-small fw-bold opacity-50">CÂN NẶNG MỤC TIÊU (KG)</label>
+                                        <input type="number" class="form-control form-control-sm glass text-white" id="inputGoalWeight" value="70">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="x-small fw-bold opacity-50">MỤC TIÊU CALORIES</label>
+                                        <input type="number" class="form-control form-control-sm glass text-white" id="inputGoalCal" value="2500">
+                                    </div>
+                                    <button class="btn btn-neon-blue btn-sm w-100 mt-2" id="btnSaveGoals">LƯU</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive BMI and Friends Row -->
+                <div class="row g-4 mt-1 mb-5">
+                    <!-- Interactive BMI Section -->
+                    <div class="col-xl-6 col-lg-12">
+                        <div class="glass p-4 rounded-5 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0 text-white"><i class="fas fa-calculator text-neon-blue me-2"></i>BMI & THỂ TRẠNG</h5>
+                                <span class="badge bg-neon-blue text-dark fw-black">ĐA CHỨC NĂNG</span>
+                            </div>
+
+                            <!-- Mini Tab Switcher -->
+                            <div class="d-flex bg-white-5 p-1 rounded-pill mb-4 border border-white-5" style="background: rgba(255,255,255,0.05);">
+                                <button type="button" class="btn btn-sm rounded-pill flex-grow-1 fw-bold py-2 btn-bmi-tab active text-white" id="btnBmiTabTool" style="transition: all 0.2s;">
+                                    <i class="fas fa-calculator text-neon-blue me-1"></i>Bộ tính nhanh BMI
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill flex-grow-1 fw-bold py-2 btn-bmi-tab text-white-50" id="btnBmiTabSaved" style="transition: all 0.2s;">
+                                    <i class="fas fa-user-edit text-emerald me-1"></i>Sửa chỉ số bản thân
+                                </button>
+                            </div>
+
+                            <!-- Tab Content 1: Quick Calculator Tool -->
+                            <div id="bmiGroupTool" class="bmi-subtab-pane">
+                                <div class="row g-3">
+                                    <!-- Height Tool -->
+                                    <div class="col-12 mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small fw-semibold opacity-75">Chiều cao thử nghiệm</span>
+                                            <span class="text-neon-blue fw-bold" id="bmiToolHeightVal">175 cm</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-tool-adjust" data-target="height" data-val="-1"><i class="fas fa-minus"></i></button>
+                                            <input type="range" class="form-range flex-grow-1 cursor-pointer custom-range" id="bmiToolHeightSlider" min="100" max="230" value="175">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-tool-adjust" data-target="height" data-val="1"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Weight Tool -->
+                                    <div class="col-12 mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small fw-semibold opacity-75">Cân nặng thử nghiệm</span>
+                                            <span class="text-emerald fw-bold" id="bmiToolWeightVal">70.0 kg</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-tool-adjust" data-target="weight" data-val="-0.5"><i class="fas fa-minus"></i></button>
+                                            <input type="range" class="form-range flex-grow-1 cursor-pointer custom-range" id="bmiToolWeightSlider" min="30" max="180" step="0.5" value="70">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-tool-adjust" data-target="weight" data-val="0.5"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Tool Visual Indicator -->
+                                <div class="glass-dark p-3 rounded-4 mb-3 text-center mt-3 position-relative overflow-hidden" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);">
+                                    <div class="row align-items-center w-100 m-0">
+                                        <div class="col-5 border-end border-white-10 py-1">
+                                            <p class="x-small mb-1 text-secondary text-uppercase fw-bold">Chỉ số BMI</p>
+                                            <h1 class="fw-black text-neon-blue mb-0" id="bmiToolValue" style="font-size: 2.5rem;">22.9</h1>
+                                        </div>
+                                        <div class="col-7 py-1 text-start ps-3">
+                                            <p class="x-small mb-1 text-secondary text-uppercase fw-bold">Thể trạng thử nghiệm</p>
+                                            <h5 class="fw-black text-white mb-1" id="bmiToolStatus">Bình thường</h5>
+                                            <p class="x-small text-white-50 mb-0 italic" id="bmiToolAdvice">Chỉ số lý tưởng, hãy duy trì phong độ hiện tại!</p>
+                                        </div>
+                                    </div>
+                                    <div class="bmi-progress-line mt-3 px-2">
+                                        <div class="progress bg-white-10 rounded-pill position-relative" style="height: 10px;">
+                                            <div class="progress-bar rounded-pill" id="bmiToolIndicatorBar" style="width: 50%; height: 10px; background-image: linear-gradient(to right, #00d2ff, #00ff88, #ff8c00, #ff0055);" role="progressbar"></div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-1 text-secondary text-center" style="font-size: 0.65rem;">
+                                            <span>Gầy (&lt;18.5)</span>
+                                            <span>Chuẩn (18.5-25)</span>
+                                            <span>Thừa (25-30)</span>
+                                            <span>Béo (&gt;30)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="button" class="btn btn-dark-glass w-100 py-3 rounded-4 fw-black ripple text-neon-blue" id="btnAssignToolToProfile">
+                                    <i class="fas fa-id-card me-2"></i>ÁP DỤNG CHỈ SỐ NÀY LÀM BMI BẢN THÂN
+                                </button>
+                            </div>
+
+                            <!-- Tab Content 2: Profile BMI Editor -->
+                            <div id="bmiGroupSaved" class="bmi-subtab-pane d-none">
+                                <div class="row g-3">
+                                    <!-- Height Editor -->
+                                    <div class="col-12 mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small fw-semibold opacity-75">Sửa chiều cao thực tế</span>
+                                            <span class="text-neon-blue fw-bold" id="bmiCalcHeightVal">175 cm</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-adjust" data-target="height" data-val="-1"><i class="fas fa-minus"></i></button>
+                                            <input type="range" class="form-range flex-grow-1 cursor-pointer custom-range" id="bmiCalcHeightSlider" min="100" max="230" value="175">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-adjust" data-target="height" data-val="1"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Weight Editor -->
+                                    <div class="col-12 mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small fw-semibold opacity-75">Sửa cân nặng thực tế</span>
+                                            <span class="text-emerald fw-bold" id="bmiCalcWeightVal">70.0 kg</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-adjust" data-target="weight" data-val="-0.5"><i class="fas fa-minus"></i></button>
+                                            <input type="range" class="form-range flex-grow-1 cursor-pointer custom-range" id="bmiCalcWeightSlider" min="30" max="180" step="0.5" value="70">
+                                            <button type="button" class="btn btn-dark-glass btn-sm rounded-circle px-3 py-2 btn-bmi-adjust" data-target="weight" data-val="0.5"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Saved Visual Indicator (Linked to Profile Status) -->
+                                <div class="glass-dark p-3 rounded-4 mb-3 text-center mt-3 position-relative overflow-hidden" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);">
+                                    <div class="row align-items-center w-100 m-0">
+                                        <div class="col-5 border-end border-white-10 py-1">
+                                            <p class="x-small mb-1 text-secondary text-uppercase fw-bold">Chỉ số BMI</p>
+                                            <h1 class="fw-black text-neon-blue mb-0" id="bmiCalcValue" style="font-size: 2.5rem;">22.9</h1>
+                                        </div>
+                                        <div class="col-7 py-1 text-start ps-3">
+                                            <p class="x-small mb-1 text-secondary text-uppercase fw-bold">Trạng thái sức khỏe</p>
+                                            <h5 class="fw-black text-white mb-1" id="bmiCalcStatus">Bình thường</h5>
+                                            <p class="x-small text-white-50 mb-0 italic" id="bmiCalcAdvice">Chỉ số lý tưởng, hãy duy trì phong độ hiện tại!</p>
+                                        </div>
+                                    </div>
+                                    <div class="bmi-progress-line mt-3 px-2">
+                                        <div class="progress bg-white-10 rounded-pill position-relative" style="height: 10px;">
+                                            <div class="progress-bar rounded-pill" id="bmiIndicatorBar" style="width: 50%; height: 10px; background-image: linear-gradient(to right, #00d2ff, #00ff88, #ff8c00, #ff0055);" role="progressbar"></div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-1 text-secondary text-center" style="font-size: 0.65rem;">
+                                            <span>Gầy (&lt;18.5)</span>
+                                            <span>Chuẩn (18.5-25)</span>
+                                            <span>Thừa (&lt;30)</span>
+                                            <span>Béo (30)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="button" class="btn btn-neon-blue w-100 py-3 rounded-4 fw-black ripple" id="btnSaveBmiCalc">
+                                    <i class="fas fa-save me-2"></i>LƯU THAY ĐỔI VÀO HỒ SƠ CÁ NHÂN
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Live Gym Companions Section -->
+                    <div class="col-xl-6 col-lg-12">
+                        <div class="glass p-4 rounded-5 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-users text-emerald me-2"></i>CỘNG ĐỒNG LIVE @ GYM</h5>
+                                    <p class="text-secondary small mb-0"><span class="badge bg-success pulse-animation me-1" style="box-shadow: 0 0 8px rgba(16,185,129,0.8);">LIVE</span> <span id="activeCompanionsCount">4</span> người cùng phòng tập đang trực tuyến</p>
+                                </div>
+                                <button type="button" class="btn btn-dark-glass btn-sm rounded-pill fw-bold py-2 px-3" id="btnSimulateCompanionJoin" data-bs-toggle="modal" data-bs-target="#inviteCompanionModal">
+                                    <i class="fas fa-user-plus me-1 text-emerald"></i>MỜI NGƯỜI TẬP
+                                </button>
+                            </div>
+                            
+                            <div class="companions-list overflow-auto pe-1" style="max-height: 380px; min-height: 330px;" id="companionsListContainer">
+                                <!-- Dynamic live companions will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workouts -->
+            <div id="tabWorkouts" class="tab-content transition-tab d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-black mb-0">Bài tập của bạn</h2>
+                        <p class="text-secondary small mb-0" id="workoutCountText">Hiển thị 0 bài tập</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <select id="filterType" class="form-select glass bg-transparent border-white-10 text-white rounded-pill w-auto">
+                            <option value="Tất cả">Tất cả nhóm cơ</option>
+                            <option value="Ngực">Ngực</option>
+                            <option value="Lưng">Lưng</option>
+                            <option value="Chân">Chân</option>
+                            <option value="Vai">Vai</option>
+                            <option value="Tay">Tay</option>
+                            <option value="Bụng">Bụng</option>
+                            <option value="Toàn thân">Toàn thân</option>
+                            <option value="Tim mạch">Tim mạch</option>
+                        </select>
+                        <button class="btn btn-neon-blue fw-black rounded-pill px-4 ripple" data-bs-toggle="modal" data-bs-target="#workoutModal" id="btnAddWorkout">
+                            <i class="fas fa-plus me-2"></i>THÊM MỚI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-4" id="workoutsGrid">
+                    <!-- Cards will be injected here -->
+                </div>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="tabProgress" class="tab-content transition-tab d-none">
+                <div class="mb-4">
+                    <h2 class="fw-black mb-0">Theo dõi tiến độ</h2>
+                    <p class="text-secondary small">Phân tích chi tiết quá trình tập luyện</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass p-4 rounded-5">
+                            <h5 class="fw-bold mb-4">Phân bổ nhóm cơ</h5>
+                            <div style="height: 250px;">
+                                <canvas id="muscleDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass p-4 rounded-5">
+                            <h5 class="fw-bold mb-1">Lịch sử cân nặng</h5>
+                            <span class="chart-edit-hint mb-3"><i class="fas fa-mouse-pointer me-1"></i> Nhấp vào điểm dữ liệu để sửa</span>
+                            <div style="height: 250px;">
+                                <canvas id="weightHistoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div id="tabSchedule" class="tab-content transition-tab d-none">
+                <div class="mb-4">
+                    <h2 class="fw-black mb-0">Lịch trình tập luyện</h2>
+                    <p class="text-secondary small">Kế hoạch tập luyện trong tuần</p>
+                </div>
+                <div class="calendar-glass glass p-4 rounded-5">
+                    <div class="row g-3" id="calendarGrid">
+                        <!-- Calendar days will be injected here -->
+                    </div>
+                </div>
+            </div>
+            <!-- Profile Tab -->
+            <div id="tabProfile" class="tab-content transition-tab d-none">
+                <div class="mb-4">
+                    <h2 class="fw-black mb-0">Hồ sơ cá nhân</h2>
+                    <p class="text-secondary small">Quản lý thông tin và mục tiêu sức khỏe của bạn</p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="glass p-4 rounded-5 bmi-interactive" data-tab-trigger="profile">
+                            <div class="position-relative d-inline-block mb-4">
+                                <img src="https://ui-avatars.com/api/?name=Fit+Hunter&background=00f2ff&color=000&size=128" alt="Profile" class="rounded-circle border border-neon-blue border-3 p-1" width="120">
+                                <button class="btn btn-neon-blue btn-sm rounded-circle position-absolute bottom-0 end-0">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                            <h4 class="fw-black mb-1" id="profileNameDisp">Fit Hunter</h4>
+                            <p class="text-neon-blue small fw-bold mb-3">MEMBER SINCE 2024</p>
+                            
+                            <div class="bmi-badge glass p-3 rounded-4 mb-2">
+                                <p class="small text-secondary mb-1">Chỉ số BMI (Nhấp để sửa)</p>
+                                <h3 class="fw-black mb-0 text-white" id="bmiValue">22.5</h3>
+                                <span class="badge bg-success mt-2" id="bmiStatus">Bình thường</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-8">
+                        <div class="glass p-4 rounded-5">
+                            <form id="profileForm">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label opacity-50 small fw-bold">Họ và Tên</label>
+                                        <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="profName" value="Fit Hunter">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label opacity-50 small fw-bold">Email</label>
+                                        <input type="email" class="form-control glass border-white-10 text-white p-3 rounded-4" id="profEmail" value="hunter@fittrack.com">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label opacity-50 small fw-bold">Chiều cao (cm)</label>
+                                        <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="profHeight" value="175">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label opacity-50 small fw-bold">Cân nặng (kg)</label>
+                                        <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="profWeight" value="70">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label opacity-50 small fw-bold">Tuổi</label>
+                                        <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="profAge" value="25">
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <button type="button" class="btn btn-neon-blue w-100 py-3 fw-black rounded-4 ripple" id="btnSaveProfile">
+                                            CẬP NHẬT HỒ SƠ
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Tab -->
+            <div id="tabSettings" class="tab-content transition-tab d-none">
+                <div class="mb-4">
+                    <h2 class="fw-black mb-0">Cài đặt hệ thống</h2>
+                    <p class="text-secondary small">Tùy chỉnh trải nghiệm của bạn</p>
+                </div>
+                
+                <div class="glass p-4 rounded-5">
+                    <div class="settings-list">
+                        <div class="d-flex justify-content-between align-items-center py-3 border-bottom border-white-10">
+                            <div>
+                                <h6 class="mb-1 fw-bold">Giao diện sáng/tối</h6>
+                                <p class="small text-secondary mb-0">Thay đổi bối cảnh trang web</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="themeToggle" checked>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center py-3 border-bottom border-white-10">
+                            <div>
+                                <h6 class="mb-1 fw-bold">Thông báo đẩy</h6>
+                                <p class="small text-secondary mb-0">Nhận thông báo về lịch tập</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" checked>
+                            </div>
+                        </div>
+                        
+                        <div class="py-3">
+                            <h6 class="mb-3 fw-bold text-danger">Khu vực nguy hiểm</h6>
+                            <button class="btn btn-outline-danger btn-sm rounded-3" id="btnResetData">
+                                <i class="fas fa-trash-alt me-2"></i>XÓA TOÀN BỘ DỮ LIỆU
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Invite Companion Modal -->
+    <div class="modal fade" id="inviteCompanionModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-dark border-0 rounded-5" style="backdrop-filter: blur(20px); border: 2px solid rgba(255, 255, 255, 0.1) !important;">
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h4 class="modal-title fw-black text-white"><i class="fas fa-user-plus text-emerald me-2"></i>MỜI NGƯỜI TẬP VÀO PHÒNG</h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="inviteCompanionForm" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold opacity-50">Tên người tập</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="compName" placeholder="VD: Nguyễn Tuấn Anh" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Chiều cao (cm)</label>
+                            <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="compHeight" value="175" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Cân nặng (kg)</label>
+                            <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="compWeight" value="70" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Giới tính</label>
+                            <select class="form-select glass border-white-10 text-white p-3 rounded-4" id="compGender">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Bài tập đang tập</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="compExercise" value="Bench Press" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-dark-glass rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-neon-blue rounded-pill px-4 fw-black" id="btnSubmitInviteCompanion">THÊM NGƯỜI TẬP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="workoutModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content glass-dark border-0 rounded-5">
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h4 class="modal-title fw-black" id="modalTitle">BÀI TẬP MỚI</h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="workoutForm" class="row g-3">
+                        <input type="hidden" id="workoutId">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Tên bài tập</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Nhóm cơ</label>
+                            <select class="form-select glass border-white-10 text-white p-3 rounded-4" id="muscle">
+                                <option value="Ngực">Ngực</option>
+                                <option value="Lưng">Lưng</option>
+                                <option value="Chân">Chân</option>
+                                <option value="Vai">Vai</option>
+                                <option value="Tay">Tay</option>
+                                <option value="Bụng">Bụng</option>
+                                <option value="Toàn thân">Toàn thân</option>
+                                <option value="Tim mạch">Tim mạch</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold opacity-50">Thời gian (Phút)</label>
+                            <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="time" value="30">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold opacity-50">Calories</label>
+                            <input type="number" class="form-control glass border-white-10 text-white p-3 rounded-4" id="calories" value="200">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold opacity-50">Loại bài tập</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="type" value="Sức mạnh">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Cân nặng hiện tại (kg)</label>
+                            <input type="number" step="0.1" class="form-control glass border-white-10 text-white p-3 rounded-4" id="currentWeight" value="75">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold opacity-50">Cân nặng mục tiêu (kg)</label>
+                            <input type="number" step="0.1" class="form-control glass border-white-10 text-white p-3 rounded-4" id="targetWeight" value="70">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold opacity-50">Hình ảnh (URL)</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="image" value="https://images.unsplash.com/photo-1541534741688-6078c64b5ea5?q=80&w=800">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold opacity-50">Lộ trình tập luyện</label>
+                            <input type="text" class="form-control glass border-white-10 text-white p-3 rounded-4" id="plan" placeholder="VD: 3 hiệp x 12 lần">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold opacity-50">Ghi chú</label>
+                            <textarea class="form-control glass border-white-10 text-white p-3 rounded-4" id="note" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-dark-glass rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-neon-blue rounded-pill px-5 fw-black shadow-glow" id="btnSave">LƯU BÀI TẬP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3"></div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
